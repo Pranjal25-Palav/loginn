@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APNG | Autonomous Predictive Network Guardian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B1120;
+  --bg-secondary:#111827;
+  --card:#1E293B;
+  --card-2:#182333;
+  --blue:#2563EB;
+  --cyan:#06B6D4;
+  --green:#10B981;
+  --orange:#F59E0B;
+  --red:#EF4444;
+  --text:#FFFFFF;
+  --text-2:#94A3B8;
+  --border:rgba(148,163,184,0.14);
+  --border-strong:rgba(148,163,184,0.24);
+  --glow-blue: 0 0 0 1px rgba(37,99,235,0.25), 0 0 40px -8px rgba(37,99,235,0.55);
+  --glow-cyan: 0 0 0 1px rgba(6,182,212,0.25), 0 0 40px -8px rgba(6,182,212,0.45);
+  --r:16px;
+  --r-sm:10px;
+  --mono:'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  position:relative;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';
+  position:fixed; inset:0;
+  background-image:
+    linear-gradient(rgba(148,163,184,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148,163,184,0.05) 1px, transparent 1px);
+  background-size:48px 48px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 90%);
+  pointer-events:none;
+  z-index:0;
+}
+::selection{background:rgba(6,182,212,0.35); color:#fff;}
+a{color:inherit; text-decoration:none;}
+button{font-family:inherit; cursor:pointer;}
+input{font-family:inherit;}
+
+/* ===== scrollbar ===== */
+::-webkit-scrollbar{width:10px; height:10px;}
+::-webkit-scrollbar-track{background:var(--bg-secondary);}
+::-webkit-scrollbar-thumb{background:#2A3B54; border-radius:8px;}
+::-webkit-scrollbar-thumb:hover{background:#33465F;}
+
+/* ===== TOP NAV ===== */
+.topnav{
+  position:sticky; top:0; z-index:100;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 40px;
+  background:rgba(11,17,32,0.75);
+  backdrop-filter:blur(16px) saturate(140%);
+  border-bottom:1px solid var(--border);
+}
+.brand{
+  display:flex; align-items:center; gap:12px;
+}
+.brand-mark{
+  width:38px; height:38px; border-radius:10px;
+  background:linear-gradient(135deg, var(--blue), var(--cyan));
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:var(--glow-cyan);
+  position:relative;
+}
+.brand-mark svg{width:20px; height:20px;}
+.brand-text{display:flex; flex-direction:column; line-height:1.05;}
+.brand-text b{font-size:15px; font-weight:800; letter-spacing:0.5px;}
+.brand-text span{font-size:10px; color:var(--text-2); letter-spacing:1.2px; font-weight:600;}
+.nav-links{
+  display:flex; align-items:center; gap:36px;
+  font-size:14px; font-weight:500; color:var(--text-2);
+}
+.nav-links a{position:relative; padding:6px 0; transition:color .2s ease;}
+.nav-links a:hover{color:var(--text);}
+.nav-links a::after{
+  content:''; position:absolute; left:0; bottom:0; width:0; height:2px;
+  background:linear-gradient(90deg, var(--blue), var(--cyan));
+  transition:width .25s ease;
+}
+.nav-links a:hover::after{width:100%;}
+.nav-cta{display:flex; align-items:center; gap:12px;}
+.status-pill{
+  display:flex; align-items:center; gap:7px;
+  font-size:11.5px; font-weight:600; color:var(--green);
+  background:rgba(16,185,129,0.08);
+  border:1px solid rgba(16,185,129,0.28);
+  padding:6px 12px; border-radius:100px;
+}
+.status-pill .dot{width:6px; height:6px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); animation:pulse-dot 2s infinite;}
+@keyframes pulse-dot{0%,100%{opacity:1;} 50%{opacity:.35;}}
+@media(max-width:900px){.nav-links{display:none;}}
+
+/* ===== VIEW CONTAINER ===== */
+.view{display:none; position:relative; z-index:1;}
+.view.active{display:block; animation:fadeIn .5s ease;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+
+/* ===================== LOGIN PAGE ===================== */
+.login-shell{
+  display:grid; grid-template-columns:1.15fr 1fr;
+  min-height:calc(100vh - 71px);
+}
+@media(max-width:980px){.login-shell{grid-template-columns:1fr;}}
+
+/* ---- left panel ---- */
+.left-panel{
+  position:relative;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(37,99,235,0.20), transparent 55%),
+    radial-gradient(circle at 80% 75%, rgba(6,182,212,0.16), transparent 55%),
+    var(--bg-secondary);
+  border-right:1px solid var(--border);
+  padding:64px 56px;
+  display:flex; flex-direction:column; justify-content:space-between;
+  overflow:hidden;
+  min-height:520px;
+}
+@media(max-width:980px){.left-panel{padding:48px 32px 64px;}}
+#netCanvas{position:absolute; inset:0; width:100%; height:100%; opacity:0.85;}
+.left-top{position:relative; z-index:2;}
+.shield-badge{
+  width:64px; height:64px; border-radius:18px;
+  background:linear-gradient(145deg, rgba(37,99,235,0.18), rgba(6,182,212,0.10));
+  border:1px solid rgba(6,182,212,0.35);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:var(--glow-cyan);
+  margin-bottom:28px;
+  animation:float 5s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);}}
+.shield-badge svg{width:32px; height:32px; color:var(--cyan);}
+.eyebrow{
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:var(--mono); font-size:11px; letter-spacing:2px; font-weight:600;
+  color:var(--cyan); text-transform:uppercase; margin-bottom:18px;
+}
+.eyebrow::before{content:''; width:16px; height:1px; background:var(--cyan);}
+.left-tagline{
+  font-size:44px; font-weight:800; line-height:1.12; letter-spacing:-0.5px;
+  background:linear-gradient(120deg, #FFFFFF 40%, #93C5FD 75%, var(--cyan) 100%);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  margin-bottom:20px; max-width:520px;
+}
+@media(max-width:520px){.left-tagline{font-size:32px;}}
+.left-desc{
+  font-size:15.5px; line-height:1.65; color:var(--text-2); max-width:440px;
+}
+.left-mid{position:relative; z-index:2; margin-top:40px;}
+.telemetry{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:14px; max-width:460px;
+}
+.tstat{
+  background:rgba(30,41,59,0.55);
+  border:1px solid var(--border);
+  backdrop-filter:blur(10px);
+  border-radius:var(--r-sm);
+  padding:14px 16px;
+}
+.tstat b{display:block; font-family:var(--mono); font-size:20px; font-weight:700;}
+.tstat span{display:block; font-size:11px; color:var(--text-2); margin-top:4px; letter-spacing:0.3px;}
+.tstat.green b{color:var(--green);}
+.tstat.cyan b{color:var(--cyan);}
+.tstat.blue b{color:#93C5FD;}
+.left-bottom{position:relative; z-index:2; display:flex; gap:28px; margin-top:48px; flex-wrap:wrap;}
+.org-logos{display:flex; align-items:center; gap:10px; font-size:11px; color:var(--text-2); font-weight:600; letter-spacing:0.6px;}
+.trust-row{display:flex; align-items:center; gap:22px; flex-wrap:wrap; font-size:11.5px; color:var(--text-2); font-weight:600;}
+.trust-row .item{display:flex; align-items:center; gap:6px;}
+.trust-row svg{width:14px; height:14px; color:var(--green);}
+
+/* ---- right panel ---- */
+.right-panel{
+  display:flex; align-items:center; justify-content:center;
+  padding:48px 32px;
+}
+.login-card{
+  width:100%; max-width:420px;
+  background:rgba(30,41,59,0.55);
+  border:1px solid var(--border-strong);
+  backdrop-filter:blur(20px) saturate(140%);
+  border-radius:var(--r);
+  padding:38px 36px 32px;
+  box-shadow:0 20px 60px -20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.04);
+  position:relative;
+}
+.login-card::before{
+  content:''; position:absolute; inset:-1px; border-radius:var(--r);
+  padding:1px;
+  background:linear-gradient(140deg, rgba(6,182,212,0.35), transparent 30%, transparent 70%, rgba(37,99,235,0.3));
+  -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude;
+  pointer-events:none;
+}
+.card-head{margin-bottom:26px;}
+.card-head h1{font-size:22px; font-weight:800; margin-bottom:6px; letter-spacing:-0.2px;}
+.card-head p{font-size:13.5px; color:var(--text-2);}
+.badges-row{display:flex; gap:8px; margin-bottom:24px; flex-wrap:wrap;}
+.badge{
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:11px; font-weight:600; padding:6px 10px; border-radius:100px;
+  border:1px solid var(--border-strong); color:var(--text-2);
+}
+.badge.blue{border-color:rgba(37,99,235,0.4); color:#93C5FD; background:rgba(37,99,235,0.08);}
+.badge.green{border-color:rgba(16,185,129,0.4); color:#6EE7B7; background:rgba(16,185,129,0.08);}
+.badge svg{width:12px; height:12px;}
+
+.field{margin-bottom:18px;}
+.field label{
+  display:block; font-size:12.5px; font-weight:600; color:var(--text-2);
+  margin-bottom:7px; letter-spacing:0.2px;
+}
+.input-wrap{position:relative;}
+.input-wrap svg{
+  position:absolute; left:14px; top:50%; transform:translateY(-50%);
+  width:17px; height:17px; color:var(--text-2); pointer-events:none;
+}
+.input-wrap input{
+  width:100%; padding:12.5px 14px 12.5px 42px;
+  background:var(--bg-secondary);
+  border:1px solid var(--border-strong);
+  border-radius:var(--r-sm);
+  color:var(--text); font-size:14px;
+  transition:border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.input-wrap input::placeholder{color:#5B6B84;}
+.input-wrap input:focus{
+  outline:none; border-color:var(--cyan);
+  box-shadow:0 0 0 3px rgba(6,182,212,0.15);
+  background:#0E1626;
+}
+.toggle-eye{
+  position:absolute; right:12px; top:50%; transform:translateY(-50%);
+  background:none; border:none; color:var(--text-2); padding:4px; display:flex;
+}
+.toggle-eye:hover{color:var(--cyan);}
+.toggle-eye svg{width:17px; height:17px;}
+
+.row-between{display:flex; align-items:center; justify-content:space-between; margin-bottom:24px;}
+.checkbox-line{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-2); cursor:pointer;}
+.checkbox-line input{
+  appearance:none; width:16px; height:16px; border-radius:4px;
+  border:1.5px solid var(--border-strong); background:var(--bg-secondary);
+  display:grid; place-content:center; cursor:pointer; transition:.2s;
+}
+.checkbox-line input:checked{background:linear-gradient(135deg,var(--blue),var(--cyan)); border-color:transparent;}
+.checkbox-line input:checked::after{content:'✓'; font-size:11px; color:#fff; font-weight:800;}
+.link-muted{font-size:13px; color:var(--cyan); font-weight:600;}
+.link-muted:hover{text-decoration:underline;}
+
+.btn{
+  width:100%; padding:13px; border-radius:var(--r-sm); border:none;
+  font-size:14.5px; font-weight:700; letter-spacing:0.2px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  transition:transform .15s ease, box-shadow .2s ease, filter .2s ease;
+  position:relative; overflow:hidden;
+}
+.btn-primary{
+  background:linear-gradient(135deg, var(--blue), var(--cyan));
+  color:#fff; box-shadow:0 8px 24px -8px rgba(6,182,212,0.55);
+  margin-bottom:12px;
+}
+.btn-primary:hover{filter:brightness(1.08); transform:translateY(-1px); box-shadow:0 12px 28px -8px rgba(6,182,212,0.7);}
+.btn-primary:active{transform:translateY(0);}
+.btn-secondary{
+  background:transparent; color:var(--text-2);
+  border:1px solid var(--border-strong);
+}
+.btn-secondary:hover{border-color:var(--cyan); color:var(--cyan); background:rgba(6,182,212,0.06);}
+.btn svg{width:16px; height:16px;}
+
+.spinner{
+  width:16px; height:16px; border-radius:50%;
+  border:2px solid rgba(255,255,255,0.35); border-top-color:#fff;
+  animation:spin .7s linear infinite; display:none;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.btn.loading .btn-label{opacity:0;}
+.btn.loading .spinner{display:block; position:absolute;}
+
+.divider{display:flex; align-items:center; gap:12px; margin:22px 0 18px; color:var(--text-2); font-size:11.5px; text-transform:uppercase; letter-spacing:1px;}
+.divider::before, .divider::after{content:''; flex:1; height:1px; background:var(--border);}
+
+.conn-status{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  font-size:12px; color:var(--green); font-weight:600; margin-top:6px;
+}
+.conn-status .dot{width:6px; height:6px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); animation:pulse-dot 2s infinite;}
+
+.register-link{text-align:center; font-size:13px; color:var(--text-2); margin-top:20px;}
+.register-link a{color:var(--cyan); font-weight:600;}
+.register-link a:hover{text-decoration:underline;}
+
+/* ===== FOOTER ===== */
+.site-footer{
+  border-top:1px solid var(--border);
+  padding:28px 40px;
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;
+  background:var(--bg-secondary);
+  position:relative; z-index:1;
+}
+.footer-links{display:flex; gap:26px; flex-wrap:wrap;}
+.footer-links a{font-size:12.5px; color:var(--text-2); font-weight:500; transition:color .2s;}
+.footer-links a:hover{color:var(--cyan);}
+.footer-copy{font-size:12px; color:#64748B; font-family:var(--mono);}
+
+/* ===================== REGISTRATION PAGE ===================== */
+.register-shell{
+  max-width:880px; margin:0 auto; padding:56px 24px 90px;
+  position:relative; z-index:1;
+}
+.reg-head{text-align:center; margin-bottom:38px;}
+.reg-head .eyebrow{justify-content:center; display:inline-flex;}
+.reg-head h1{font-size:32px; font-weight:800; margin:10px 0 10px; letter-spacing:-0.4px;}
+.reg-head p{color:var(--text-2); font-size:14.5px; max-width:520px; margin:0 auto;}
+
+/* stepper */
+.stepper{display:flex; align-items:flex-start; justify-content:center; gap:0; margin-bottom:40px; max-width:640px; margin-left:auto; margin-right:auto;}
+.step-item{display:flex; flex-direction:column; align-items:center; flex:1; position:relative;}
+.step-circle{
+  width:40px; height:40px; border-radius:50%;
+  background:var(--card); border:1.5px solid var(--border-strong);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--mono); font-size:14px; font-weight:700; color:var(--text-2);
+  transition:.3s; z-index:2; position:relative;
+}
+.step-item.active .step-circle{
+  border-color:var(--cyan); color:#fff;
+  background:linear-gradient(135deg, var(--blue), var(--cyan));
+  box-shadow:var(--glow-cyan);
+}
+.step-item.done .step-circle{
+  border-color:var(--green); background:rgba(16,185,129,0.15); color:var(--green);
+}
+.step-label{font-size:11.5px; color:var(--text-2); margin-top:10px; font-weight:600; text-align:center; letter-spacing:0.2px;}
+.step-item.active .step-label{color:var(--text);}
+.step-line{
+  position:absolute; top:20px; left:calc(-50% + 20px); width:calc(100% - 40px); height:1.5px;
+  background:var(--border-strong); z-index:1;
+}
+.step-item:first-child .step-line{display:none;}
+.step-item.done .step-line{background:var(--green);}
+
+.reg-card{
+  background:rgba(30,41,59,0.55); border:1px solid var(--border-strong);
+  backdrop-filter:blur(20px); border-radius:var(--r);
+  padding:40px 44px; box-shadow:0 20px 60px -20px rgba(0,0,0,0.6);
+}
+@media(max-width:600px){.reg-card{padding:28px 22px;}}
+.form-step{display:none;}
+.form-step.active{display:block; animation:fadeIn .4s ease;}
+.step-title{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+.step-title svg{width:20px; height:20px; color:var(--cyan);}
+.step-title h2{font-size:19px; font-weight:700;}
+.step-sub{font-size:13px; color:var(--text-2); margin-bottom:26px;}
+
+.grid-2{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+.grid-3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px;}
+@media(max-width:600px){.grid-2, .grid-3{grid-template-columns:1fr;}}
+
+.field select{
+  width:100%; padding:12.5px 14px; background:var(--bg-secondary);
+  border:1px solid var(--border-strong); border-radius:var(--r-sm);
+  color:var(--text); font-size:14px; appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%2394A3B8' stroke-width='2'><path d='M2 4l5 5 5-5'/></svg>");
+  background-repeat:no-repeat; background-position:right 14px center;
+  transition:border-color .2s, box-shadow .2s;
+}
+.field select:focus{outline:none; border-color:var(--cyan); box-shadow:0 0 0 3px rgba(6,182,212,0.15);}
+
+.upload-zone{
+  border:1.5px dashed var(--border-strong); border-radius:var(--r-sm);
+  padding:26px 20px; text-align:center; cursor:pointer;
+  transition:.2s; background:rgba(15,23,42,0.4); position:relative;
+}
+.upload-zone:hover{border-color:var(--cyan); background:rgba(6,182,212,0.05);}
+.upload-zone.filled{border-color:var(--green); background:rgba(16,185,129,0.06);}
+.upload-zone svg{width:26px; height:26px; color:var(--cyan); margin-bottom:8px;}
+.upload-zone .u-title{font-size:13.5px; font-weight:600; margin-bottom:4px;}
+.upload-zone .u-sub{font-size:11.5px; color:var(--text-2);}
+.upload-zone input[type=file]{position:absolute; inset:0; opacity:0; cursor:pointer;}
+.upload-status{display:none; align-items:center; justify-content:center; gap:6px; font-size:12px; color:var(--green); font-weight:600; margin-top:8px;}
+.upload-status svg{width:14px; height:14px;}
+
+.pass-strength{display:flex; gap:5px; margin-top:8px;}
+.pass-strength div{height:3px; flex:1; border-radius:3px; background:var(--border-strong); transition:.25s;}
+.pass-hint{font-size:11.5px; color:var(--text-2); margin-top:6px;}
+
+.agree-box{
+  display:flex; align-items:flex-start; gap:12px; padding:14px 16px;
+  border:1px solid var(--border-strong); border-radius:var(--r-sm); margin-bottom:14px;
+  background:rgba(15,23,42,0.4);
+}
+.agree-box input{margin-top:2px; flex-shrink:0;}
+.agree-box label{font-size:13px; color:var(--text-2); line-height:1.5; cursor:pointer;}
+.agree-box a{color:var(--cyan); font-weight:600;}
+
+.verify-note{
+  display:flex; gap:12px; padding:16px 18px; border-radius:var(--r-sm);
+  background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.3);
+  margin-bottom:24px;
+}
+.verify-note svg{width:20px; height:20px; color:var(--orange); flex-shrink:0;}
+.verify-note p{font-size:12.5px; color:#FCD34D; line-height:1.55;}
+
+.form-actions{display:flex; align-items:center; justify-content:space-between; margin-top:32px; gap:14px;}
+.btn-nav{
+  padding:12px 24px; border-radius:var(--r-sm); font-size:14px; font-weight:700;
+  display:flex; align-items:center; gap:8px; transition:.2s;
+}
+.btn-prev{background:transparent; border:1px solid var(--border-strong); color:var(--text-2);}
+.btn-prev:hover{border-color:var(--cyan); color:var(--cyan);}
+.btn-prev:disabled{opacity:0.35; cursor:not-allowed;}
+.btn-next, .btn-submit{
+  background:linear-gradient(135deg, var(--blue), var(--cyan)); color:#fff; border:none;
+  box-shadow:0 8px 24px -8px rgba(6,182,212,0.5); margin-left:auto;
+}
+.btn-next:hover, .btn-submit:hover{filter:brightness(1.08); transform:translateY(-1px);}
+.btn-nav svg{width:16px; height:16px;}
+
+/* success screen */
+.success-screen{display:none; text-align:center; padding:30px 10px 10px;}
+.success-screen.active{display:block; animation:fadeIn .5s ease;}
+.success-icon{
+  width:84px; height:84px; border-radius:50%; margin:0 auto 26px;
+  background:rgba(16,185,129,0.1); border:1.5px solid rgba(16,185,129,0.4);
+  display:flex; align-items:center; justify-content:center;
+  animation:successPop .5s cubic-bezier(.2,1.5,.4,1);
+}
+@keyframes successPop{0%{transform:scale(0); opacity:0;} 70%{transform:scale(1.12);} 100%{transform:scale(1); opacity:1;}}
+.success-icon svg{width:40px; height:40px; color:var(--green); stroke-dasharray:48; stroke-dashoffset:48; animation:draw .6s .25s ease forwards;}
+@keyframes draw{to{stroke-dashoffset:0;}}
+.success-screen h2{font-size:24px; font-weight:800; margin-bottom:12px;}
+.success-screen p{color:var(--text-2); font-size:14.5px; max-width:440px; margin:0 auto 28px; line-height:1.6;}
+.ref-box{
+  display:inline-flex; align-items:center; gap:10px; padding:12px 20px;
+  background:var(--bg-secondary); border:1px solid var(--border-strong); border-radius:var(--r-sm);
+  font-family:var(--mono); font-size:13px; color:var(--cyan); margin-bottom:28px;
+}
+.success-screen .btn-primary{max-width:260px; margin:0 auto;}
+
+/* toggle link between login/register in nav */
+.nav-toggle-btn{
+  background:linear-gradient(135deg, var(--blue), var(--cyan)); color:#fff;
+  padding:9px 18px; border-radius:100px; font-size:13px; font-weight:700; border:none;
+  box-shadow:0 6px 18px -6px rgba(6,182,212,0.6); transition:.2s;
+}
+.nav-toggle-btn:hover{filter:brightness(1.08); transform:translateY(-1px);}
+</style>
+</head>
+<body>
+
+<!-- ================= TOP NAV ================= -->
+<nav class="topnav">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+    </div>
+    <div class="brand-text">
+      <b>APNG</b>
+      <span>NETWORK GUARDIAN</span>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="#" onclick="showView('login');return false;">Home</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+    <a href="#docs">Documentation</a>
+  </div>
+  <div class="nav-cta">
+    <span class="status-pill"><span class="dot"></span>All Systems Operational</span>
+    <button class="nav-toggle-btn" id="navToggleBtn" onclick="toggleView()">Register Organization</button>
+  </div>
+</nav>
+
+<!-- ================= PAGE 1: LOGIN ================= -->
+<section class="view active" id="view-login">
+  <div class="login-shell">
+
+    <!-- LEFT: illustration / branding -->
+    <div class="left-panel">
+      <canvas id="netCanvas"></canvas>
+
+      <div class="left-top">
+        <div class="shield-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+        </div>
+        <div class="eyebrow">AI-Driven Threat Intelligence</div>
+        <h1 class="left-tagline">Predict. Protect. Prevent.</h1>
+        <p class="left-desc">Secure access for verified organizations to monitor, predict, and respond to cyber threats in real time — built for government, defense, and critical infrastructure networks.</p>
+      </div>
+
+      <div class="left-mid">
+        <div class="telemetry">
+          <div class="tstat cyan"><b id="telNodes">12,480</b><span>Nodes Monitored</span></div>
+          <div class="tstat green"><b id="telBlocked">99.98%</b><span>Threats Neutralized</span></div>
+          <div class="tstat blue"><b id="telLatency">14ms</b><span>Avg. Response</span></div>
+        </div>
+      </div>
+
+      <div class="left-bottom">
+        <div class="trust-row">
+          <span class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>ISO 27001 Certified</span>
+          <span class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>FedRAMP Aligned</span>
+          <span class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>Zero Trust Architecture</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: login card -->
+    <div class="right-panel">
+      <div class="login-card">
+        <div class="card-head">
+          <h1>Secure Organization Login</h1>
+          <p>Enter your verified credentials to access the SOC console.</p>
+        </div>
+
+        <div class="badges-row">
+          <span class="badge blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>2FA Enforced</span>
+          <span class="badge green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg>SSL Protected</span>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="field">
+            <label for="orgEmail">Organization Email</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+              <input type="email" id="orgEmail" placeholder="admin@yourorganization.gov.in" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="orgPass">Password</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 118 0v3"/></svg>
+              <input type="password" id="orgPass" placeholder="••••••••••••" required>
+              <button type="button" class="toggle-eye" onclick="togglePass('orgPass', this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="row-between">
+            <label class="checkbox-line"><input type="checkbox">Remember this device</label>
+            <a href="#" class="link-muted">Forgot Password?</a>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="loginBtn">
+            <span class="btn-label" style="display:flex;align-items:center;gap:8px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+              Secure Login
+            </span>
+            <span class="spinner"></span>
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="showView('login')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/></svg>
+            Contact Administrator
+          </button>
+        </form>
+
+        <div class="divider">Encrypted Session</div>
+        <div class="conn-status"><span class="dot"></span>Secure Connection — TLS 1.3 Active</div>
+
+        <p class="register-link">New organization? <a href="#" onclick="showView('register');return false;">Request Registration</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PAGE 2: REGISTRATION ================= -->
+<section class="view" id="view-register">
+  <div class="register-shell">
+
+    <div class="reg-head">
+      <span class="eyebrow">Organization Onboarding</span>
+      <h1>Register Your Organization</h1>
+      <p>Verified access is granted only to authenticated government, defense, financial, healthcare, and critical infrastructure entities.</p>
+    </div>
+
+    <div class="stepper" id="stepper">
+      <div class="step-item active" data-step="1">
+        <div class="step-line"></div>
+        <div class="step-circle">1</div>
+        <div class="step-label">Organization<br>Details</div>
+      </div>
+      <div class="step-item" data-step="2">
+        <div class="step-line"></div>
+        <div class="step-circle">2</div>
+        <div class="step-label">Security<br>Information</div>
+      </div>
+      <div class="step-item" data-step="3">
+        <div class="step-line"></div>
+        <div class="step-circle">3</div>
+        <div class="step-label">Verification</div>
+      </div>
+    </div>
+
+    <div class="reg-card">
+      <form id="regForm" onsubmit="return false;">
+
+        <!-- STEP 1 -->
+        <div class="form-step active" data-step="1">
+          <div class="step-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4a1 1 0 011-1h6a1 1 0 011 1v3"/><path d="M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>
+            <h2>Organization Details</h2>
+          </div>
+          <p class="step-sub">Tell us about the organization requesting access to APNG.</p>
+
+          <div class="field">
+            <label>Organization Name</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4a1 1 0 011-1h6a1 1 0 011 1v3"/></svg>
+              <input type="text" placeholder="e.g. National Power Grid Corporation" required>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Organization Type</label>
+              <select required>
+                <option value="">Select type</option>
+                <option>Government Agency</option>
+                <option>Space Research Organization</option>
+                <option>Defense Network</option>
+                <option>Power Grid Operator</option>
+                <option>Banking &amp; Financial Institution</option>
+                <option>Healthcare Organization</option>
+                <option>Data Center</option>
+                <option>University / Research Institute</option>
+                <option>Critical Infrastructure Provider</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Industry</label>
+              <select required>
+                <option value="">Select industry</option>
+                <option>Aerospace &amp; Defense</option>
+                <option>Energy &amp; Utilities</option>
+                <option>Banking &amp; Finance</option>
+                <option>Healthcare</option>
+                <option>Telecommunications</option>
+                <option>Public Sector</option>
+                <option>Education</option>
+                <option>Cloud &amp; Data Infrastructure</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label>Country</label>
+              <select required>
+                <option value="">Select country</option>
+                <option selected>India</option>
+                <option>United States</option>
+                <option>United Kingdom</option>
+                <option>Singapore</option>
+                <option>United Arab Emirates</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>State</label>
+              <div class="input-wrap" style="padding-left:0;">
+                <input type="text" placeholder="Karnataka" required>
+              </div>
+            </div>
+            <div class="field">
+              <label>City</label>
+              <div class="input-wrap" style="padding-left:0;">
+                <input type="text" placeholder="Bengaluru" required>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="form-step" data-step="2">
+          <div class="step-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 118 0v3"/></svg>
+            <h2>Security Information</h2>
+          </div>
+          <p class="step-sub">Set up authenticated credentials for your organization's admin account.</p>
+
+          <div class="field">
+            <label>Official Email</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+              <input type="email" placeholder="security.admin@organization.gov.in" required>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Password</label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 118 0v3"/></svg>
+                <input type="password" id="regPass" placeholder="Create a strong password" oninput="checkStrength(this.value)" required>
+                <button type="button" class="toggle-eye" onclick="togglePass('regPass', this)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <div class="pass-strength"><div></div><div></div><div></div><div></div></div>
+              <div class="pass-hint" id="passHint">Minimum 12 characters, mixed case, numbers &amp; symbols</div>
+            </div>
+            <div class="field">
+              <label>Confirm Password</label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 118 0v3"/></svg>
+                <input type="password" placeholder="Re-enter password" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Organization ID <span style="color:var(--text-2); font-weight:400;">(if previously issued)</span></label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg>
+                <input type="text" placeholder="APNG-ORG-XXXXXX">
+              </div>
+            </div>
+            <div class="field">
+              <label>Organization Logo</label>
+              <div class="upload-zone" onclick="document.getElementById('logoInput').click()">
+                <input type="file" id="logoInput" accept="image/*" onchange="markUploaded(this,'logoStatus')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+                <div class="u-title">Upload logo</div>
+                <div class="u-sub">PNG or SVG, up to 2MB</div>
+              </div>
+              <div class="upload-status" id="logoStatus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>File attached</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="form-step" data-step="3">
+          <div class="step-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+            <h2>Verification</h2>
+          </div>
+          <p class="step-sub">Upload documents so our security team can validate your organization.</p>
+
+          <div class="verify-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+            <p>Documents are reviewed manually by APNG's Trust &amp; Verification team. Falsified submissions will be permanently blacklisted and reported.</p>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Government / Business Registration Certificate</label>
+              <div class="upload-zone" onclick="document.getElementById('certInput').click()">
+                <input type="file" id="certInput" accept=".pdf,image/*" onchange="markUploaded(this,'certStatus',this.closest('.upload-zone'))">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+                <div class="u-title">Upload certificate</div>
+                <div class="u-sub">PDF, JPG, PNG — up to 10MB</div>
+              </div>
+              <div class="upload-status" id="certStatus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Certificate uploaded</div>
+            </div>
+            <div class="field">
+              <label>Administrator Employee ID</label>
+              <div class="upload-zone" onclick="document.getElementById('idInput').click()">
+                <input type="file" id="idInput" accept=".pdf,image/*" onchange="markUploaded(this,'idStatus',this.closest('.upload-zone'))">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h3M15 12h3M6 17c0-1.66 1.5-3 3-3s3 1.34 3 3"/></svg>
+                <div class="u-title">Upload employee ID</div>
+                <div class="u-sub">PDF, JPG, PNG — up to 10MB</div>
+              </div>
+              <div class="upload-status" id="idStatus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>ID uploaded</div>
+            </div>
+          </div>
+
+          <div class="agree-box">
+            <input type="checkbox" id="agreeSecurity" required>
+            <label for="agreeSecurity">I accept the <a href="#">Security Agreement</a>, including compliance with APNG's incident-reporting and access-control obligations.</label>
+          </div>
+          <div class="agree-box">
+            <input type="checkbox" id="agreePrivacy" required>
+            <label for="agreePrivacy">I accept the <a href="#">Privacy Policy</a> and consent to processing of organizational data for verification purposes.</label>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-nav btn-prev" id="prevBtn" onclick="changeStep(-1)" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            Previous
+          </button>
+          <button type="button" class="btn-nav btn-next" id="nextBtn" onclick="changeStep(1)">
+            Next
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+          <button type="button" class="btn-nav btn-submit" id="submitBtn" style="display:none;" onclick="submitRegistration()">
+            <span class="btn-label" style="display:flex;align-items:center;gap:8px;">Submit Registration
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            </span>
+            <span class="spinner"></span>
+          </button>
+        </div>
+      </form>
+
+      <!-- success screen -->
+      <div class="success-screen" id="successScreen">
+        <div class="success-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+        </div>
+        <h2>Registration Submitted Successfully</h2>
+        <p>Our security team will verify your organization within 24–48 hours. You will receive approval via email.</p>
+        <div class="ref-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:15px;height:15px;"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg>
+          Reference ID: <span id="refId">APNG-REQ-000000</span>
+        </div>
+        <button class="btn btn-primary" onclick="showView('login')">Return to Login</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="site-footer">
+  <div class="footer-links">
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms</a>
+    <a href="#">Help Center</a>
+    <a href="#">Contact Security Team</a>
+  </div>
+  <div class="footer-copy">© APNG 2026 | Autonomous Predictive Network Guardian</div>
+</footer>
+
+<script>
+/* ===================== VIEW SWITCHING ===================== */
+function showView(name){
+  document.getElementById('view-login').classList.toggle('active', name==='login');
+  document.getElementById('view-register').classList.toggle('active', name==='register');
+  document.getElementById('navToggleBtn').textContent = name==='login' ? 'Register Organization' : 'Back to Login';
+  document.getElementById('navToggleBtn').onclick = () => showView(name==='login' ? 'register' : 'login');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function toggleView(){
+  const isLogin = document.getElementById('view-login').classList.contains('active');
+  showView(isLogin ? 'register' : 'login');
+}
+
+/* ===================== PASSWORD TOGGLE ===================== */
+function togglePass(id, btn){
+  const input = document.getElementById(id);
+  const isPass = input.type === 'password';
+  input.type = isPass ? 'text' : 'password';
+}
+
+/* ===================== LOGIN SUBMIT ===================== */
+function handleLogin(e){
+  e.preventDefault();
+  const btn = document.getElementById('loginBtn');
+  btn.classList.add('loading');
+  setTimeout(()=>{
+    btn.classList.remove('loading');
+    btn.querySelector('.btn-label').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:16px;height:16px;"><path d="M20 6L9 17l-5-5"/></svg> Verified — Redirecting…';
+  }, 1400);
+}
+
+/* ===================== REGISTRATION STEPPER ===================== */
+let currentStep = 1;
+const totalSteps = 3;
+function changeStep(dir){
+  const steps = document.querySelectorAll('.form-step');
+  const current = document.querySelector('.form-step[data-step="'+currentStep+'"]');
+  if(dir === 1){
+    const requiredFields = current.querySelectorAll('[required]');
+    for(const f of requiredFields){
+      if(!f.value){ f.focus(); f.style.borderColor = 'var(--red)'; return; }
+      f.style.borderColor = '';
+    }
+  }
+  currentStep += dir;
+  if(currentStep < 1) currentStep = 1;
+  if(currentStep > totalSteps) currentStep = totalSteps;
+
+  steps.forEach(s => s.classList.toggle('active', +s.dataset.step === currentStep));
+  document.querySelectorAll('.step-item').forEach(item=>{
+    const n = +item.dataset.step;
+    item.classList.toggle('active', n === currentStep);
+    item.classList.toggle('done', n < currentStep);
+    item.querySelector('.step-circle').textContent = n < currentStep ? '' : n;
+    if(n < currentStep){
+      item.querySelector('.step-circle').innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>';
+    } else {
+      item.querySelector('.step-circle').textContent = n;
+    }
+  });
+
+  document.getElementById('prevBtn').disabled = currentStep === 1;
+  document.getElementById('nextBtn').style.display = currentStep === totalSteps ? 'none' : 'flex';
+  document.getElementById('submitBtn').style.display = currentStep === totalSteps ? 'flex' : 'none';
+}
+
+/* ===================== FILE UPLOAD ===================== */
+function markUploaded(input, statusId){
+  if(input.files && input.files.length){
+    document.getElementById(statusId).style.display = 'flex';
+    input.closest('.upload-zone').classList.add('filled');
+  }
+}
+
+/* ===================== PASSWORD STRENGTH ===================== */
+function checkStrength(val){
+  const bars = document.querySelectorAll('.pass-strength div');
+  let score = 0;
+  if(val.length >= 8) score++;
+  if(/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+  if(/[0-9]/.test(val)) score++;
+  if(/[^A-Za-z0-9]/.test(val) && val.length >= 12) score++;
+  const colors = ['var(--red)','var(--orange)','var(--cyan)','var(--green)'];
+  bars.forEach((b,i)=>{ b.style.background = i < score ? colors[score-1] : 'var(--border-strong)'; });
+  const hint = document.getElementById('passHint');
+  const labels = ['Weak password','Fair password','Good password','Strong password'];
+  hint.textContent = val.length ? labels[Math.max(score-1,0)] : 'Minimum 12 characters, mixed case, numbers & symbols';
+}
+
+/* ===================== SUBMIT REGISTRATION ===================== */
+function submitRegistration(){
+  const current = document.querySelector('.form-step[data-step="3"]');
+  const requiredFields = current.querySelectorAll('[required]');
+  for(const f of requiredFields){
+    if(f.type === 'checkbox' && !f.checked){ f.focus(); return; }
+  }
+  const btn = document.getElementById('submitBtn');
+  btn.classList.add('loading');
+  setTimeout(()=>{
+    btn.classList.remove('loading');
+    document.getElementById('regForm').style.display = 'none';
+    document.querySelector('.stepper').style.display = 'none';
+    document.getElementById('successScreen').classList.add('active');
+    document.getElementById('refId').textContent = 'APNG-REQ-' + Math.floor(100000 + Math.random()*899999);
+  }, 1600);
+}
+
+/* ===================== NETWORK NODE ANIMATION (CANVAS) ===================== */
+(function(){
+  const canvas = document.getElementById('netCanvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, nodes = [];
+  const NODE_COUNT = 46;
+
+  function resize(){
+    const panel = canvas.parentElement;
+    w = canvas.width = panel.clientWidth;
+    h = canvas.height = panel.clientHeight;
+  }
+  function initNodes(){
+    nodes = [];
+    for(let i=0;i<NODE_COUNT;i++){
+      nodes.push({
+        x: Math.random()*w,
+        y: Math.random()*h,
+        vx: (Math.random()-0.5)*0.28,
+        vy: (Math.random()-0.5)*0.28,
+        r: Math.random()*1.6 + 1,
+        pulse: Math.random()*Math.PI*2
+      });
+    }
+  }
+  function step(){
+    ctx.clearRect(0,0,w,h);
+    // update
+    for(const n of nodes){
+      n.x += n.vx; n.y += n.vy;
+      n.pulse += 0.02;
+      if(n.x < 0 || n.x > w) n.vx *= -1;
+      if(n.y < 0 || n.y > h) n.vy *= -1;
+    }
+    // links
+    for(let i=0;i<nodes.length;i++){
+      for(let j=i+1;j<nodes.length;j++){
+        const a = nodes[i], b = nodes[j];
+        const dx = a.x-b.x, dy = a.y-b.y;
+        const dist = Math.sqrt(dx*dx+dy*dy);
+        if(dist < 130){
+          const alpha = (1 - dist/130) * 0.22;
+          ctx.strokeStyle = 'rgba(6,182,212,' + alpha + ')';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+    }
+    // nodes
+    for(const n of nodes){
+      const glow = (Math.sin(n.pulse)+1)/2;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r + glow*1.2, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(147,197,253,' + (0.5 + glow*0.4) + ')';
+      ctx.fill();
+    }
+    requestAnimationFrame(step);
+  }
+  resize(); initNodes(); step();
+  window.addEventListener('resize', ()=>{ resize(); initNodes(); });
+})();
+
+/* ===================== LIVE TELEMETRY COUNTER (cosmetic) ===================== */
+(function(){
+  const nodesEl = document.getElementById('telNodes');
+  let base = 12480;
+  setInterval(()=>{
+    base += Math.floor(Math.random()*7) - 3;
+    nodesEl.textContent = base.toLocaleString();
+  }, 2200);
+})();
+</script>
+</body>
+</html>
